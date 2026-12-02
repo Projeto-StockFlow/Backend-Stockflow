@@ -26,28 +26,35 @@ def get_db():
 class VendedorDB(Base):
     __tablename__ = "vendedor"
 
-    id_vendedor = Column(Integer, primary_key=True)
+    id_vendedor = Column(String(36), primary_key=True)
     nome_loja = Column(String, nullable=False)
     email = Column(String, nullable=False)
     senha = Column(String, nullable=False)
     telefone = Column(String, nullable=False)
+    produtos = relationship("ProdutoDB", back_populates="vendedor")
 
 class ProdutoDB(Base):
     __tablename__ = "produto"
 
-    id_produto = Column(Integer, primary_key=True)
+    id_produto = Column(String(36), primary_key=True)
+    id_vendedor = Column(String(36), ForeignKey("vendedor.id_vendedor"), nullable=False)
     nome = Column(String, nullable=False)
     categoria = Column(String, nullable=False)
-    quantidade = Column(String, nullable=False)
-    estoque_minimo = Column(String, nullable=False)
+    quantidade = Column(Integer, nullable=False)
+    estoque_minimo = Column(Integer, nullable=False)
     descricao = Column(String, nullable=False)
-    id_vendedor = Column(Integer, ForeignKey("vendedor.id_vendedor"), nullable=False)
+
+    vendedor = relationship("VendedorDB", back_populates="produtos")
+    movimentacoes = relationship("MovimentacaoDB", back_populates="produto")
 
 class MovimentacaoDB(Base):
     __tablename__ = "movimentacao"
 
-    id_movimentacao = Column(Integer, primary_key=True)
+    id_movimentacao = Column(String(36), primary_key=True)
+    id_produto = Column(String(36), ForeignKey("produto.id_produto"))
     quantidade = Column(Integer, nullable=False)
-    data_hora = Column(DateTime, nullable=False)
+    data_hora = Column(DateTime, nullable=False, server_default=func.now())
     observacao = Column(String, nullable=True)
-    id_produto = Column(Integer, ForeignKey("produto.id_produto"))
+    
+    produto = relationship("ProdutoDB", back_populates="movimentacoes")
+    

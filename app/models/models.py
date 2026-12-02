@@ -3,15 +3,19 @@ from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
 
-class VendedorEntrada(BaseModel):
+class VendedorEntrada(BaseModel): # Dados recebidos no cadastro (POST)
     nome: str
     nome_loja: str
     email: str
-    senha:str
+    senha: str
     telefone: str
 
-class Vendedor(VendedorEntrada):
-    id_vendedor: int
+class Vendedor(BaseModel): # Dados devolvidos pela API (GET, POST, PUT etc.)
+    id_vendedor: str
+    nome: str
+    nome_loja: str
+    email: str
+    telefone: str
 
 class ProdutoEntrada(BaseModel):
     nome: str
@@ -36,3 +40,10 @@ class MovimentacaoEntrada(BaseModel):
 
 class Movimentacao(MovimentacaoEntrada):
     id_movimentacao: int
+
+
+class ProdutoAtualizacao(BaseModel):  ##para conseguir editar sem exigir todos os dados
+    nome: str | None = None
+    categoria: str | None = None
+    estoque_minimo: int | None = None
+    descricao: str | None = None 
