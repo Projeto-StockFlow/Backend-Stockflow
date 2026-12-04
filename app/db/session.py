@@ -56,5 +56,4 @@ class MovimentacaoDB(Base):
     data_hora = Column(DateTime, nullable=False, server_default=func.now())
     observacao = Column(String, nullable=True)
     
-    produto = relationship("ProdutoDB", back_populates="movimentacoes")
     
