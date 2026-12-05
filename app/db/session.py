@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, text, DateTime, func, Enum
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, text, DateTime, func, CheckConstraint
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///.stockflow.db"
@@ -19,10 +19,6 @@ def get_db():
         yield db
     finally:
         db.close()
-
-class TipoMovimentacao(str, Enum):
-    ENTRADA = "entrada"
-    SAIDA = "saída"
 
 
 
@@ -58,9 +54,11 @@ class MovimentacaoDB(Base):
 
     id_movimentacao = Column(String(36), primary_key=True)
     id_produto = Column(String(36), ForeignKey("produto.id_produto"), nullable=False)
-    tipo = Column(Enum(TipoMovimentacao), nullable=False)
+    tipo = Column(String(20), nullable=False)
     quantidade = Column(Integer, nullable=False)
-    data_hora = Column(DateTime, nullable=False, server_default=func.now())
+    data_hora = Column(DateTime, server_default=func.now())
     observacao = Column(String, nullable=True)
 
     produto = relationship("ProdutoDB", back_populates="movimentacoes")
+
+    __table_args__ = (CheckConstraint("tipo IN ('entrada', 'saída')", name="check_tipo_movimentacao"),)

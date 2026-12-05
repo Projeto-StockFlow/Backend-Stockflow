@@ -1,8 +1,7 @@
 # Arquivo de modelar as tabelas do banco de dados
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Literal
 from datetime import datetime
-from app.db.session import TipoMovimentacao
 
 class VendedorEntrada(BaseModel): # Dados recebidos no cadastro (POST)
     nome_vendedor: str
@@ -32,10 +31,10 @@ class Produto(ProdutoEntrada):
 
 
 class MovimentacaoEntrada(BaseModel):
-    tipo: TipoMovimentacao
+    tipo: Literal["entrada", "saída"]
     quantidade: int
-    data_hora: datetime
-    observacao: str
+    data_hora: datetime | None = None
+    observacao: str | None = None
     id_produto: str
 
 
