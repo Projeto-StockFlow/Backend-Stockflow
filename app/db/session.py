@@ -1,7 +1,8 @@
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, text, DateTime, func, CheckConstraint
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
+from core.config import settings
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///.stockflow.db"
+SQLALCHEMY_DATABASE_URL = settings.DATABASE_URL
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
