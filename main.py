@@ -50,7 +50,7 @@ def cadastrar_vendedor(dados: VendedorEntrada, db: Session = Depends(get_db)):
 
     novo_vendedor = VendedorDB(
         id_vendedor=id_vendedor,
-        nome_vendedor=dados.nome_vendedor,
+        nome=dados.nome,
         nome_loja=dados.nome_loja,
         email=dados.email,
         senha=dados.senha,
@@ -68,7 +68,7 @@ def cadastrar_vendedor(dados: VendedorEntrada, db: Session = Depends(get_db)):
     
     return Vendedor(
         id_vendedor=id_vendedor,
-        nome_vendedor=dados.nome_vendedor,
+        nome=dados.nome,
         email=dados.email,
         nome_loja=dados.nome_loja,
         telefone=dados.telefone,
@@ -83,7 +83,7 @@ def buscar_vendedor(id: str, db: Session = Depends(get_db)):
 def editar_vendedor(id: str, dados: VendedorEntrada, db: Session = Depends(get_db)):
     vendedor = encontrar_vendedor(id, db)
 
-    vendedor.nome_vendedor = dados.nome_vendedor
+    vendedor.nome = dados.nome
     vendedor.email = dados.email
     vendedor.senha = dados.senha
     vendedor.nome_loja = dados.nome_loja
@@ -127,20 +127,20 @@ def remover_usuario(id: str, db: Session = Depends(get_db)):
 # ═══════════════════ Produto - cadastro, busca, edição e exclusao ═══════════════════
 
 
-@app.post("/produtos", response_model=Produto, status_code=201)
-def cadastrar_produto(dados: ProdutoEntrada, db: Session = Depends(get_db)  ):
+@app.post("/vendedores/{id_vendedor}/produtos", response_model=Produto, status_code=201)
+def cadastrar_produto(id_vendedor: str, dados: ProdutoEntrada, db: Session = Depends(get_db)  ):
     id_produto = str(uuid4())
 
-    encontrar_vendedor(dados.id_vendedor, db) ##ver ainda
+    encontrar_vendedor(id_vendedor, db)
 
     novo_produto = ProdutoDB(
         id_produto=id_produto,
-        nome=dados.nome,
+        nome=dados.nome_produto,
         categoria=dados.categoria,
         quantidade=dados.quantidade,
         estoque_minimo=dados.estoque_minimo,
         descricao=dados.descricao,
-        id_vendedor=dados.id_vendedor,
+        id_vendedor=id_vendedor
     )
 
     try:
@@ -154,38 +154,65 @@ def cadastrar_produto(dados: ProdutoEntrada, db: Session = Depends(get_db)  ):
 
     return Produto(
         id_produto=id_produto,
-        nome=dados.nome,
+        nome_produto=dados.nome_produto,
         categoria=dados.categoria,
         quantidade=dados.quantidade,
         estoque_minimo=dados.estoque_minimo,
         descricao=dados.descricao,
-        id_vendedor=dados.id_vendedor,
+        id_vendedor=id_vendedor,
     )
 
-@app.get("/produtos", response_model=List[Produto])
-def listar_produtos(db: Session = Depends(get_db)):
-    produtos = db.query(ProdutoDB).all()
-    
+@app.get("/vendedores/{id_vendedor}/produtos", response_model=List[Produto])
+def listar_produtos(id_vendedor: str,db: Session = Depends(get_db)):
+
+    encontrar_vendedor(id_vendedor, db)
+
+    produtos = db.query(ProdutoDB).filter(ProdutoDB.id_vendedor == id_vendedor).all()
     
     if not produtos:
-        raise HTTPException(status_code=404, detail="Nenhum produto encontrado")
+        raise HTTPException(status_code=404, detail="Nenhum produto encontrado para esse vendedor")
     
     return produtos
 
-@app.get("/produtos/{id_produto}", response_model=Produto)
-def buscar_produto(id_produto: str, db: Session = Depends(get_db)):
-    return encontrar_produto(id_produto, db)
+@app.get("/produtos", response_model=List[Produto])
+def listar_todos_produtos(db: Session = Depends(get_db)):
+    produtos = db.query(ProdutoDB).all()
 
+    if not produtos:
+        raise HTTPException(status_code=404, detail="Nenhum produto encontrado")
 
-@app.patch("/produtos/{id_produto}", response_model=Produto, status_code=200)
-def editar_produto(id_produto: str, dados: ProdutoAtualizacao, db: Session = Depends(get_db)):
-    vinculo_banco = db.query(ProdutoDB).filter(ProdutoDB.id_produto == id_produto).first()
+    return produtos
+
+@app.get("/vendedores/{id_vendedor}/produtos/{id_produto}", response_model=Produto)
+def buscar_produto(id_vendedor: str, id_produto: str, db: Session = Depends(get_db)):
+    
+    encontrar_vendedor(id_vendedor, db)
+
+    produto = db.query(ProdutoDB).filter(
+        ProdutoDB.id_produto == id_produto,
+        ProdutoDB.id_vendedor == id_vendedor
+    ).first()
+
+    if not produto:
+        raise HTTPException(status_code=404, detail="Produto não encontrado para esse vendedor")
+
+    return produto
+
+@app.patch("/vendedores/{id_vendedor}/produtos/{id_produto}", response_model=Produto, status_code=200)
+def editar_produto(id_vendedor:str,id_produto: str, dados: ProdutoAtualizacao, db: Session = Depends(get_db)):
+
+    encontrar_vendedor(id_vendedor, db)
+
+    vinculo_banco = db.query(ProdutoDB).filter(
+    ProdutoDB.id_produto == id_produto,
+    ProdutoDB.id_vendedor == id_vendedor
+    ).first()
 
     if not vinculo_banco:
         raise HTTPException(status_code=404, detail="Produto não encontrado")
 
-    if dados.nome is not None:
-        vinculo_banco.nome = dados.nome
+    if dados.nome_produto is not None:
+        vinculo_banco.nome_produto = dados.nome_produto
     if dados.categoria is not None:
         vinculo_banco.categoria = dados.categoria
     if dados.estoque_minimo is not None:
@@ -202,18 +229,29 @@ def editar_produto(id_produto: str, dados: ProdutoAtualizacao, db: Session = Dep
 
     return Produto(
         id_produto=vinculo_banco.id_produto,
-        nome=vinculo_banco.nome,
+        nome_produto=vinculo_banco.nome_produto,
         categoria=vinculo_banco.categoria,
         quantidade=vinculo_banco.quantidade,
         estoque_minimo=vinculo_banco.estoque_minimo,
         descricao=vinculo_banco.descricao,
+        id_vendedor=vinculo_banco.id_vendedor,
     )
 
 
-@app.delete("/produtos/{id}", status_code=204)  ##se apikey, passa dentro dependencies=[Depends(verificar_api_key)]
+@app.delete("/vendedores/{id_vendedor}/produtos/{id_produto}", status_code=204)  ##se apikey, passa dentro dependencies=[Depends(verificar_api_key)]
 
-def remover_produto(id: str, db: Session = Depends(get_db)):
-    produto = encontrar_produto(id, db)
+def remover_produto(id_vendedor:str, id_produto: str, db: Session = Depends(get_db)):
+    
+    encontrar_vendedor(id_vendedor, db)
+
+    produto = db.query(ProdutoDB).filter(
+        ProdutoDB.id_produto == id_produto,
+        ProdutoDB.id_vendedor == id_vendedor
+    ).first()
+
+    if not produto:
+        raise HTTPException(status_code=404, detail="Produto não encontrado para esse vendedor")
+
     db.delete(produto)
 
     try:
@@ -296,5 +334,3 @@ def registrar_movimentacao(dados: MovimentacaoEntrada,db: Session = Depends(get_
         )
 
     return nova_movimentacao
-
-

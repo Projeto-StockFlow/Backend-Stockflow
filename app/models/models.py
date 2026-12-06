@@ -23,10 +23,10 @@ class ProdutoEntrada(BaseModel):
     quantidade: int
     descricao: str
     estoque_minimo: int
-    id_vendedor: str
 
 class Produto(ProdutoEntrada):
     id_produto: str
+    id_vendedor: str
 
 
 
@@ -46,4 +46,4 @@ class ProdutoAtualizacao(BaseModel):  ##para conseguir editar sem exigir todos o
     nome_produto: str | None = None
     categoria: str | None = None
     estoque_minimo: int | None = None
-    descricao: str | None = None 
+    descricao: str | None = None
