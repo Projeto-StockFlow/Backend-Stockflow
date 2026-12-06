@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, text, DateTime, func, CheckConstraint
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
-from core.config import settings
+from app.core.config import settings
 
 SQLALCHEMY_DATABASE_URL = settings.DATABASE_URL
 
@@ -47,8 +47,8 @@ class ProdutoDB(Base):
     estoque_minimo = Column(Integer, nullable=False)
     descricao = Column(String, nullable=False)
 
-    vendedor = relationship("VendedorDB", back_populates="produto")
-    movimentacoes = relationship("MovimentacaoDB", back_populates="produto")
+    vendedor = relationship("VendedorDB", back_populates="produtos")
+    movimentacoes = relationship("MovimentacaoDB", back_populates="produtos")
 
 class MovimentacaoDB(Base):
     __tablename__ = "movimentacao"
@@ -60,6 +60,6 @@ class MovimentacaoDB(Base):
     data_hora = Column(DateTime, server_default=func.now())
     observacao = Column(String, nullable=True)
 
-    produto = relationship("ProdutoDB", back_populates="movimentacoes")
+    produtos = relationship("ProdutoDB", back_populates="movimentacoes")
 
     __table_args__ = (CheckConstraint("tipo IN ('entrada', 'saída')", name="check_tipo_movimentacao"),)

@@ -2,14 +2,14 @@
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 ENV_FILE = BASE_DIR / ".env"
 
 class Settings(BaseSettings):
     APP_NAME: str = "Minha API"
     DEBUG: bool = False
     DATABASE_URL: str
-    SECRET_KEY: str
+    API_KEY: str
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

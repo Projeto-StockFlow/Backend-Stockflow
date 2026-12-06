@@ -50,7 +50,7 @@ def cadastrar_vendedor(dados: VendedorEntrada, db: Session = Depends(get_db)):
 
     novo_vendedor = VendedorDB(
         id_vendedor=id_vendedor,
-        nome=dados.nome,
+        nome_vendedor=dados.nome_vendedor,
         nome_loja=dados.nome_loja,
         email=dados.email,
         senha=dados.senha,
@@ -68,7 +68,7 @@ def cadastrar_vendedor(dados: VendedorEntrada, db: Session = Depends(get_db)):
     
     return Vendedor(
         id_vendedor=id_vendedor,
-        nome=dados.nome,
+        nome_vendedor=dados.nome_vendedor,
         email=dados.email,
         nome_loja=dados.nome_loja,
         telefone=dados.telefone,
@@ -83,7 +83,7 @@ def buscar_vendedor(id: str, db: Session = Depends(get_db)):
 def editar_vendedor(id: str, dados: VendedorEntrada, db: Session = Depends(get_db)):
     vendedor = encontrar_vendedor(id, db)
 
-    vendedor.nome = dados.nome
+    vendedor.nome_vendedor = dados.nome_vendedor
     vendedor.email = dados.email
     vendedor.senha = dados.senha
     vendedor.nome_loja = dados.nome_loja
