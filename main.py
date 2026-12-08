@@ -79,6 +79,16 @@ def buscar_vendedor(id: str, db: Session = Depends(get_db)):
     return encontrar_vendedor(id, db)
 
 
+@app.get("/vendedores", response_model=List[Vendedor])
+def listar_vendedores(db: Session = Depends(get_db)):
+    vendedores = db.query(VendedorDB).all()
+
+    if not vendedores:
+        raise HTTPException(status_code=404, detail="Nenhum vendedor encontrado")
+
+    return vendedores
+
+
 @app.put("/vendedores/{id}", response_model=Vendedor)
 def editar_vendedor(id: str, dados: VendedorEntrada, db: Session = Depends(get_db)):
     vendedor = encontrar_vendedor(id, db)

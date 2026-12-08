@@ -35,7 +35,7 @@ class VendedorDB(Base):
     telefone = Column(String, nullable=False)
 
     produtos = relationship("ProdutoDB", back_populates="vendedor")
-    movimentacoes =  relationship("MovimentaçãoDB", back_populates="vendedor")
+    movimentacoes = relationship("MovimentacaoDB", back_populates="vendedor")
 
 class ProdutoDB(Base):
     __tablename__ = "produto"
