@@ -93,7 +93,7 @@ def listar_vendedores(db: Session = Depends(get_db)):
 def editar_vendedor(id: str, dados: VendedorEntrada, db: Session = Depends(get_db)):
     vendedor = encontrar_vendedor(id, db)
 
-    vendedor.nome = dados.nome
+    vendedor.nome_vendedor = dados.nome_vendedor
     vendedor.email = dados.email
     vendedor.senha = dados.senha
     vendedor.nome_loja = dados.nome_loja
