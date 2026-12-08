@@ -265,9 +265,12 @@ def remover_produto(id_vendedor:str, id_produto: str, db: Session = Depends(get_
 
 # ═══════════════════ Movimentação - cadastro, busca, edição e exclusao ═══════════════════
 
-@app.get("/movimentacoes", response_model=List[Produto])
-def listar_movimentacoes(db: Session = Depends(get_db)):
-    movimentacoes = db.query(MovimentacaoDB).all()
+@app.get("/vendedores/{id}", response_model=List[Produto])
+def listar_movimentacoes(id_produto:str, id_vendedor: str, db: Session = Depends(get_db)):
+    movimentacoes = db.query(MovimentacaoDB).filter(
+        MovimentacaoDB.id_produto == id_produto,
+        MovimentacaoDB.id_vendedor == id_vendedor
+    )
     
     
     if not movimentacoes:

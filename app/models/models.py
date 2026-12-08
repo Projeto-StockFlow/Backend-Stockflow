@@ -36,6 +36,7 @@ class MovimentacaoEntrada(BaseModel):
     data_hora: datetime | None = None
     observacao: str | None = None
     id_produto: str
+    id_vendedor: str
 
 
 class Movimentacao(MovimentacaoEntrada):
