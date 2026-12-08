@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, text, DateTime, func, CheckConstraint
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
-from core.config import settings
+from app.core.config import settings
 
 SQLALCHEMY_DATABASE_URL = settings.DATABASE_URL
 
