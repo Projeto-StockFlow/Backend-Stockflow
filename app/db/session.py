@@ -49,7 +49,7 @@ class ProdutoDB(Base):
     descricao = Column(String, nullable=False)
 
     vendedor = relationship("VendedorDB", back_populates="produtos")
-    movimentacoes = relationship("MovimentacaoDB", back_populates="produtos")
+    movimentacoes = relationship("MovimentacaoDB", back_populates="produto")
 
 class MovimentacaoDB(Base):
     __tablename__ = "movimentacao"
@@ -63,6 +63,6 @@ class MovimentacaoDB(Base):
     observacao = Column(String, nullable=True)
 
     vendedor = relationship("VendedorDB", back_populates="movimentacoes")
-    produtos = relationship("ProdutoDB", back_populates="movimentacoes")
+    produto = relationship("ProdutoDB", back_populates="movimentacoes")
 
     __table_args__ = (CheckConstraint("tipo IN ('entrada', 'saída')", name="check_tipo_movimentacao"),)

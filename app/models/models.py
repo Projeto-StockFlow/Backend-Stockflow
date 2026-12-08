@@ -35,12 +35,13 @@ class MovimentacaoEntrada(BaseModel):
     quantidade: int
     data_hora: datetime | None = None
     observacao: str | None = None
-    id_produto: str
-    id_vendedor: str
+    
 
 
 class Movimentacao(MovimentacaoEntrada):
     id_movimentacao: str
+    id_produto: str
+    id_vendedor: str
 
 
 class ProdutoAtualizacao(BaseModel):  ##para conseguir editar sem exigir todos os dados

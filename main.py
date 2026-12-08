@@ -265,7 +265,7 @@ def remover_produto(id_vendedor:str, id_produto: str, db: Session = Depends(get_
 
 # ═══════════════════ Movimentação - cadastro, busca, edição e exclusao ═══════════════════
 
-@app.get("/vendedores/{id}", response_model=List[Produto])
+@app.get("/vendedores/{id_vendedor}/movimentacoes", response_model=List[Produto])
 def listar_movimentacoes(id_produto:str, id_vendedor: str, db: Session = Depends(get_db)):
     movimentacoes = db.query(MovimentacaoDB).filter(
         MovimentacaoDB.id_produto == id_produto,
@@ -289,11 +289,24 @@ def listar_movimentacoes(id_produto:str, id_vendedor: str, db: Session = Depends
 #     return nova_movimentacao
 
 
-@app.post("/movimentacoes", status_code=201)
-def registrar_movimentacao(dados: MovimentacaoEntrada,db: Session = Depends(get_db)):
+@app.post("/vendedores/{id_vendedor}/movimentacoes/{id_produto}", response_model=Movimentacao, status_code=201)
+def registrar_movimentacao(id_vendedor:str, id_produto: str, 
+    dados: MovimentacaoEntrada, db: Session = Depends(get_db)):
 
-    produto = encontrar_produto(dados.id_produto, db)# 1. Encontrar o produto relacionado
+    # produto = encontrar_produto(dados.id_produto, db)# 1. Encontrar o produto relacionado
+    encontrar_vendedor(id_vendedor, db)
 
+    produto = db.query(ProdutoDB).filter(
+        ProdutoDB.id_produto == id_produto,
+        ProdutoDB.id_vendedor == id_vendedor
+    ).first()
+
+    if not produto:
+        raise HTTPException(
+            status_code=404,
+            detail="Produto não encontrado para esse vendedor."
+        )
+    
     if dados.quantidade <= 0:
         raise HTTPException(status_code=400, detail="A quantidade deve ser maior que zero.")
 
@@ -321,7 +334,8 @@ def registrar_movimentacao(dados: MovimentacaoEntrada,db: Session = Depends(get_
         tipo=dados.tipo,
         quantidade=dados.quantidade,
         observacao=dados.observacao,
-        id_produto=dados.id_produto
+        id_produto=id_produto,
+        id_vendedor=id_vendedor
     )
 
     try: # 4. Salvar as alterações
