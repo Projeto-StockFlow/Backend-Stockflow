@@ -65,4 +65,4 @@ class MovimentacaoDB(Base):
     vendedor = relationship("VendedorDB", back_populates="movimentacoes")
     produto = relationship("ProdutoDB", back_populates="movimentacoes")
 
-    __table_args__ = (CheckConstraint("tipo IN ('entrada', 'saída')", name="check_tipo_movimentacao"),)
+    __table_args__ = (CheckConstraint("tipo IN ('entrada', 'saida')", name="check_tipo_movimentacao"),)

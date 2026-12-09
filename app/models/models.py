@@ -31,7 +31,7 @@ class Produto(ProdutoEntrada):
 
 
 class MovimentacaoEntrada(BaseModel):
-    tipo: Literal["entrada", "saída"]
+    tipo: Literal["entrada", "saida"]
     quantidade: int
     data_hora: datetime | None = None
     observacao: str | None = None

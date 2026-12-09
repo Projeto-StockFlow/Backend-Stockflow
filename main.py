@@ -89,9 +89,9 @@ def listar_vendedores(db: Session = Depends(get_db)):
     return vendedores
 
 
-@app.put("/vendedores/{id}", response_model=Vendedor)
-def editar_vendedor(id: str, dados: VendedorEntrada, db: Session = Depends(get_db)):
-    vendedor = encontrar_vendedor(id, db)
+@app.put("/vendedores/{id_vendedor}", response_model=Vendedor)
+def editar_vendedor(id_vendedor: str, dados: VendedorEntrada, db: Session = Depends(get_db)):
+    vendedor = encontrar_vendedor(id_vendedor, db)
 
     vendedor.nome_vendedor = dados.nome_vendedor
     vendedor.email = dados.email
@@ -111,8 +111,7 @@ def editar_vendedor(id: str, dados: VendedorEntrada, db: Session = Depends(get_d
 
 
 @app.delete("/vendedores/{id}", status_code=204)  ##se apikey, passa dentro dependencies=[Depends(verificar_api_key)]
-
-def remover_usuario(id: str, db: Session = Depends(get_db)):
+def remover_vendedor(id: str, db: Session = Depends(get_db)):
     vendedor = encontrar_vendedor(id, db)
 
     if vendedor.produtos:
@@ -262,9 +261,13 @@ def remover_produto(id_vendedor:str, id_produto: str, db: Session = Depends(get_
     if not produto:
         raise HTTPException(status_code=404, detail="Produto não encontrado para esse vendedor")
 
-    db.delete(produto)
-
     try:
+        db.query(MovimentacaoDB).filter(
+            MovimentacaoDB.id_produto == id_produto
+        ).delete(synchronize_session=False)
+
+        db.delete(produto)
+        
         db.commit()
 
     except Exception:
@@ -275,14 +278,13 @@ def remover_produto(id_vendedor:str, id_produto: str, db: Session = Depends(get_
 
 # ═══════════════════ Movimentação - cadastro, busca, edição e exclusao ═══════════════════
 
-@app.get("/vendedores/{id_vendedor}/movimentacoes", response_model=List[Produto])
-def listar_movimentacoes(id_produto:str, id_vendedor: str, db: Session = Depends(get_db)):
+@app.get("/vendedores/{id_vendedor}/movimentacoes", response_model=List[Movimentacao])
+def listar_movimentacoes(id_vendedor: str, db: Session = Depends(get_db)):
+
     movimentacoes = db.query(MovimentacaoDB).filter(
-        MovimentacaoDB.id_produto == id_produto,
-        MovimentacaoDB.id_vendedor == id_vendedor
-    )
-    
-    
+    MovimentacaoDB.id_vendedor == id_vendedor
+    ).all()
+
     if not movimentacoes:
         raise HTTPException(status_code=404, detail="Nenhuma movimentação encontrada")
     
@@ -353,11 +355,9 @@ def registrar_movimentacao(id_vendedor:str, id_produto: str,
         db.commit()
         db.refresh(nova_movimentacao)
 
-    except Exception:
+    except Exception as e:
         db.rollback()
-        raise HTTPException(
-            status_code=500,
-            detail="Erro ao registrar movimentação."
-        )
+        print(repr(e))
+        raise
 
     return nova_movimentacao
