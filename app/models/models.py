@@ -23,27 +23,29 @@ class ProdutoEntrada(BaseModel):
     quantidade: int
     descricao: str
     estoque_minimo: int
-    id_vendedor: str
 
 class Produto(ProdutoEntrada):
     id_produto: str
+    id_vendedor: str
 
 
 
 class MovimentacaoEntrada(BaseModel):
-    tipo: Literal["entrada", "saída"]
+    tipo: Literal["entrada", "saida"]
     quantidade: int
     data_hora: datetime | None = None
     observacao: str | None = None
-    id_produto: str
+    
 
 
 class Movimentacao(MovimentacaoEntrada):
     id_movimentacao: str
+    id_produto: str
+    id_vendedor: str
 
 
 class ProdutoAtualizacao(BaseModel):  ##para conseguir editar sem exigir todos os dados
     nome_produto: str | None = None
     categoria: str | None = None
     estoque_minimo: int | None = None
-    descricao: str | None = None 
+    descricao: str | None = None

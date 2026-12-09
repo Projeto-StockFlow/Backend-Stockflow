@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, text, DateTime, func, CheckConstraint
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
-from core.config import settings
+from app.core.config import settings
 
 SQLALCHEMY_DATABASE_URL = settings.DATABASE_URL
 
@@ -35,6 +35,7 @@ class VendedorDB(Base):
     telefone = Column(String, nullable=False)
 
     produtos = relationship("ProdutoDB", back_populates="vendedor")
+    movimentacoes = relationship("MovimentacaoDB", back_populates="vendedor")
 
 class ProdutoDB(Base):
     __tablename__ = "produto"
@@ -47,7 +48,7 @@ class ProdutoDB(Base):
     estoque_minimo = Column(Integer, nullable=False)
     descricao = Column(String, nullable=False)
 
-    vendedor = relationship("VendedorDB", back_populates="produto")
+    vendedor = relationship("VendedorDB", back_populates="produtos")
     movimentacoes = relationship("MovimentacaoDB", back_populates="produto")
 
 class MovimentacaoDB(Base):
@@ -55,11 +56,13 @@ class MovimentacaoDB(Base):
 
     id_movimentacao = Column(String(36), primary_key=True)
     id_produto = Column(String(36), ForeignKey("produto.id_produto"), nullable=False)
+    id_vendedor = Column(String(36), ForeignKey("vendedor.id_vendedor"), nullable=False)
     tipo = Column(String(20), nullable=False)
     quantidade = Column(Integer, nullable=False)
     data_hora = Column(DateTime, server_default=func.now())
     observacao = Column(String, nullable=True)
 
+    vendedor = relationship("VendedorDB", back_populates="movimentacoes")
     produto = relationship("ProdutoDB", back_populates="movimentacoes")
 
-    __table_args__ = (CheckConstraint("tipo IN ('entrada', 'saída')", name="check_tipo_movimentacao"),)
+    __table_args__ = (CheckConstraint("tipo IN ('entrada', 'saida')", name="check_tipo_movimentacao"),)
