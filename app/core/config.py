@@ -8,8 +8,12 @@ ENV_FILE = BASE_DIR / ".env"
 class Settings(BaseSettings):
     APP_NAME: str = "Minha API"
     DEBUG: bool = False
+
     DATABASE_URL: str
-    API_KEY: str
+
+    SECRET_KEY: str
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

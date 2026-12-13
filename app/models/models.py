@@ -1,16 +1,15 @@
-# Arquivo de modelar as tabelas do banco de dados
 from pydantic import BaseModel
 from typing import List, Optional, Literal
 from datetime import datetime
 
-class VendedorEntrada(BaseModel): # Dados recebidos no cadastro (POST)
+class VendedorEntrada(BaseModel):
     nome_vendedor: str
     nome_loja: str
     email: str
     senha: str
     telefone: str
 
-class Vendedor(BaseModel): # Dados devolvidos pela API (GET, POST, PUT etc.)
+class Vendedor(BaseModel):
     id_vendedor: str
     nome_vendedor: str
     nome_loja: str
@@ -44,8 +43,15 @@ class Movimentacao(MovimentacaoEntrada):
     id_vendedor: str
 
 
-class ProdutoAtualizacao(BaseModel):  ##para conseguir editar sem exigir todos os dados
+class ProdutoAtualizacao(BaseModel):
     nome_produto: str | None = None
     categoria: str | None = None
     estoque_minimo: int | None = None
     descricao: str | None = None
+
+class LoginSchema(BaseModel):
+    email: str
+    password: str
+
+    class Config:
+        from_attributes = True
