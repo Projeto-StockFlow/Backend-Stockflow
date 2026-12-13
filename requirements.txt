@@ -3,7 +3,9 @@ sqlalchemy
 psycopg[binary]
 alembic
 pydantic-settings
-
+python-jose[cryptography]
+passlib[bcrypt]
+python-dotenv
 # Desenvolvimento e testes
 pytest
 httpx
