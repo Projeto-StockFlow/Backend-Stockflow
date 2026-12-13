@@ -54,46 +54,9 @@ def raiz():
 
 
 
-
-
-@app.post("/vendedores", response_model=Vendedor, status_code=201)
-def cadastrar_vendedor(dados: VendedorEntrada, db: Session = Depends(get_db)):
-    id_vendedor = str(uuid4())
-
-    novo_vendedor = VendedorDB(
-        id_vendedor=id_vendedor,
-        nome_vendedor=dados.nome_vendedor,
-        nome_loja=dados.nome_loja,
-        email=dados.email,
-        senha=dados.senha,
-        telefone=dados.telefone,
-    )
-
-    try:
-        db.add(novo_vendedor)
-        db.commit()
-        db.refresh(novo_vendedor)
-
-    except Exception:
-        db.rollback()
-        raise HTTPException(status_code=500, detail="Erro ao cadastrar vendedor")
-    
-    return Vendedor(
-        id_vendedor=id_vendedor,
-        nome_vendedor=dados.nome_vendedor,
-        email=dados.email,
-        nome_loja=dados.nome_loja,
-        telefone=dados.telefone,
-    )
-
-
-
-
 @app.get("/vendedores", response_model=Vendedor)
 def buscar_vendedor(vendedor: auth_dep):
     return vendedor
-
-
 
 
 
