@@ -9,6 +9,7 @@ import os
 from auth_routes import auth_router
 from dependencies import verificar_token
 from typing import Annotated
+from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
@@ -30,6 +31,19 @@ app = FastAPI(title="StockFlow", version="2.0.0", lifespan=lifespan)
 app.include_router(auth_router)
 
 
+origins = [
+    "http://localhost:5173",
+    "https://stockflow"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["Authorization", "Content-Type"]
+)
+
 # ═══════════════════ HELPERS ═══════════════════
 
 def encontrar_produto(id: str, db: Session) ->ProdutoDB:
@@ -42,6 +56,10 @@ def encontrar_produto(id: str, db: Session) ->ProdutoDB:
 
 def encontrar_vendedor(vendedor:VendedorDB = Depends(verificar_token)) ->VendedorDB:
     return vendedor
+
+
+
+
 
 auth_dep = Annotated[VendedorDB,Depends(encontrar_vendedor)]
 
