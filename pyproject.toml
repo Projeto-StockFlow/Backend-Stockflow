@@ -1,0 +1,14 @@
+[project]
+name = "backend-stockflow"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "bcrypt>=5.1.0",
+    "fastapi>=0.165.2",
+    "passlib>=1.9.6",
+    "pydantic-settings>=2.16.3",
+    "python-dotenv>=1.2.4",
+    "python-jose[cryptography]>=3.5.0",
+    "python-multipart>=0.0.34",
+    "sqlalchemy>=2.1.9",
+]
