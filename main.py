@@ -33,7 +33,7 @@ app.include_router(auth_router)
 
 origins = [
     "http://localhost:5173",
-    "https://stockflow"
+    "https://stockflow.vercel.app"
 ]
 
 app.add_middleware(
